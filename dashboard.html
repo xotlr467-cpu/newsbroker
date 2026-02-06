@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <title>뉴스 분석 대시보드</title>
+    <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 p-10">
+
+    <div id="root"></div>
+
+    <script type="text/babel">
+        function App() {
+            // 변수 만들기 (상태 관리)
+            const [data, setData] = React.useState(null);
+            const [loading, setLoading] = React.useState(true);
+
+            // 화면 켜지자마자 데이터 가져오기
+            React.useEffect(() => {
+                fetch("http://127.0.0.1:8000/news/analysis")
+                .then(res => res.json())
+                .then(result => {
+                    setData(result);
+                    setLoading(false);
+                })
+                .catch(error => {
+                    alert("서버랑 연결이 안 돼요! main.py 켜져 있나요?");
+                    setLoading(false);
+                });
+            }, []);
+
+            if (loading) return <div className="text-center text-2xl font-bold mt-20">데이터 분석 중... ⏳</div>;
+            if (!data) return <div>데이터가 없습니다.</div>;
+
+            return (
+                <div className="max-w-4xl mx-auto">
+                    {/* 제목 섹션 */}
+                    <div className="text-center mb-10">
+                        <h1 className="text-4xl font-bold text-blue-600 mb-2">📰 네이버 뉴스 분석기</h1>
+                        <p className="text-gray-500">FastAPI + MariaDB + React로 만들었습니다.</p>
+                    </div>
+
+                    {/* 전체 뉴스 개수 카드 */}
+                    <div className="bg-white rounded-xl shadow-lg p-6 mb-8 text-center transform hover:scale-105 transition duration-300">
+                        <h2 className="text-xl text-gray-400 font-bold mb-2">오늘 수집한 뉴스</h2>
+                        <div className="text-6xl font-extrabold text-gray-800">
+                            {data.total_news}<span className="text-2xl text-gray-400 ml-2">건</span>
+                        </div>
+                    </div>
+
+                    {/* 키워드 분석 카드들 */}
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        {/* AI 카드 */}
+                        <div className="bg-white rounded-xl shadow-md p-6 border-t-4 border-blue-500">
+                            <h3 className="text-lg font-bold text-gray-600">🤖 AI 관련</h3>
+                            <div className="text-4xl font-bold text-blue-600 mt-2">
+                                {data.keywords.AI} <span className="text-sm text-gray-400">건</span>
+                            </div>
+                        </div>
+
+                        {/* 삼성 카드 */}
+                        <div className="bg-white rounded-xl shadow-md p-6 border-t-4 border-blue-800">
+                            <h3 className="text-lg font-bold text-gray-600">🏢 삼성 관련</h3>
+                            <div className="text-4xl font-bold text-blue-800 mt-2">
+                                {data.keywords.삼성} <span className="text-sm text-gray-400">건</span>
+                            </div>
+                        </div>
+
+                        {/* 테스트(이) 카드 */}
+                        <div className="bg-white rounded-xl shadow-md p-6 border-t-4 border-green-500">
+                            <h3 className="text-lg font-bold text-gray-600">🧪 테스트 ('이')</h3>
+                            <div className="text-4xl font-bold text-green-600 mt-2">
+                                {data.keywords["테스트(이)"]} <span className="text-sm text-gray-400">건</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* 푸터 */}
+                    <div className="text-center mt-10 text-gray-400 text-sm">
+                        {data.info}
+                    </div>
+                </div>
+            );
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>

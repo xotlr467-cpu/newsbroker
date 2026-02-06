@@ -1,8 +1,18 @@
 from fastapi import FastAPI
 import pymysql
 import pandas as pd
+from fastapi.middleware.cors import CORSMiddleware
 
 app = FastAPI()
+
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],  # 모든 곳에서 접속 허용 (보안 문 활짝!)
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 # 1. DB 접속 설정 (utf8mb4로 맞춤)
 def get_db_connection():
